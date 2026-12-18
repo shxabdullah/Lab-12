@@ -10,7 +10,7 @@ const presentation: Record<string, { color: string; badge: string; rating: strin
   "tempo-runner": { color: "blue", badge: "Staff pick", rating: "4.7", swatch: "white", label: "White and blue" },
 };
 
-function ProductCard({ product, onAdd }: { product: Product; onAdd: (id: string) => void }) {
+function ProductCard({ product, loading, onAdd }: { product: Product; loading: boolean; onAdd: (id: string) => void }) {
   const [added, setAdded] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -44,7 +44,7 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: (id: string)
             <span className={`swatch ${style.swatch}-swatch`} aria-label={style.label} />
           </div>
         </div>
-        <button className={`btn add-button w-100${added ? " is-added" : ""}`} type="button" onClick={addProduct}>
+        <button className={`btn add-button w-100${added ? " is-added" : ""}`} type="button" disabled={loading} onClick={addProduct}>
           <span>{added ? "Added" : "Add to cart"}</span><i className={added ? "bi bi-check-lg" : "bi bi-plus-lg"} aria-hidden="true" />
         </button>
       </article>
@@ -66,7 +66,7 @@ export function Catalog({ products, loading, error, onAdd }: {
           <span className="product-total">{String(products.length).padStart(2, "0")} objects / responsibly packed</span>
         </div>
         <div className="row g-4 product-grid">
-          {products.map((product) => <ProductCard key={product.id} product={product} onAdd={onAdd} />)}
+          {products.map((product) => <ProductCard key={product.id} product={product} loading={loading} onAdd={onAdd} />)}
         </div>
         <div role="status" className={error ? "alert alert-warning mt-3" : "small text-secondary mt-3"}>
           {error || (loading ? "Loading products from the store API…" : "")}

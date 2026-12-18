@@ -13,6 +13,7 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next"
   },
   "dependencies": {
+    "axios": "^1.22.0",
     "next": "16.3.4",
     "react": "19.2.6",
     "react-dom": "19.2.6",

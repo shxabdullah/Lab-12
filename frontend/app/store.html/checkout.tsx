@@ -61,8 +61,7 @@ export function Checkout({ cart, user, onOrderPlaced }: {
     try {
       const result = await request<{ order: { id: string; totalCents: number } }>("/api/backend/orders", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+        data: {
           customerName: `${givenName} ${familyName}`.trim(),
           email: data.get("checkoutEmail"),
           address: data.get("address"),
@@ -70,7 +69,7 @@ export function Checkout({ cart, user, onOrderPlaced }: {
           country: data.get("country"),
           postalCode: data.get("postalCode"),
           items: items.map(({ id, quantity }) => ({ productId: id, quantity })),
-        }),
+        },
       });
       onOrderPlaced(items);
       setReceipt({ ...result.order, firstName: givenName.split(/\s+/)[0] || "friend" });

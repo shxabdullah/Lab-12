@@ -1,26 +1,30 @@
+import axios, { type AxiosRequestConfig } from "axios";
+
 const DEFAULT_NEST_API_URL = "http://127.0.0.1:3000";
 
-export async function forwardToNest(path: string, init?: RequestInit) {
+export async function forwardToNest(path: string, init?: AxiosRequestConfig) {
   const baseUrl = (process.env.NEST_API_URL || DEFAULT_NEST_API_URL).replace(/\/$/, "");
   try {
-    const response = await fetch(`${baseUrl}${path}`, {
+    const response = await axios.request<string>({
       ...init,
-      cache: "no-store",
+      baseURL: baseUrl,
+      url: path,
+      responseType: "text",
+      validateStatus: () => true,
     });
-    const body = await response.text();
     const headers = new Headers({
-      "Content-Type": response.headers.get("Content-Type") || "application/json",
+      "Content-Type": String(response.headers["content-type"] || "application/json"),
     });
     for (const name of ["X-Request-Id", "Server-Timing"]) {
-      const value = response.headers.get(name);
-      if (value !== null) headers.set(name, value);
+      const value = response.headers[name.toLowerCase()];
+      if (value) headers.set(name, String(value));
     }
-    return new Response(body, {
+    return new Response(response.data, {
       status: response.status,
       headers,
     });
   } catch (error) {
-    console.error("NestJS API request failed", error);
+    console.error("NestJS API request failed", error instanceof Error ? error.message : "Unknown error");
     return Response.json(
       { error: "The store backend is unavailable. Start NestJS on port 3000 and try again." },
       { status: 503 },

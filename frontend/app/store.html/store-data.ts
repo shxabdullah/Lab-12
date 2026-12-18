@@ -1,3 +1,5 @@
+import axios, { type AxiosRequestConfig } from "axios";
+
 export type Product = {
   id: string;
   name: string;
@@ -51,11 +53,13 @@ export function calculateCart(entries: CartEntry[], products: Product[]) {
 
 export type Cart = ReturnType<typeof calculateCart>;
 
-export async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(path, options);
-  const data = await response.json().catch(() => null) as (T & { error?: string }) | null;
-  if (!response.ok || !data) {
-    throw new Error(data?.error || "The store API could not complete that request.");
+export async function request<T>(path: string, options?: AxiosRequestConfig): Promise<T> {
+  try {
+    const { data } = await axios.request<T>({ ...options, url: path, responseType: "json" });
+    if (!data || typeof data !== "object") throw new Error("Invalid store API response.");
+    return data;
+  } catch (error) {
+    if (!axios.isAxiosError(error) || axios.isCancel(error)) throw error;
+    throw new Error(error.response?.data?.error || "The store API could not complete that request.");
   }
-  return data;
 }

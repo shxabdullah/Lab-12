@@ -11,6 +11,6 @@ export async function POST(request: Request) {
   return forwardToNest("/orders", {
     method: "POST",
     headers: contentType ? { "Content-Type": contentType } : undefined,
-    body: await request.text(),
+    data: await request.text(),
   });
 }

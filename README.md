@@ -4,7 +4,7 @@ North & Pine is a full-stack university e-commerce project. The React storefront
 
 ## Technologies
 
-- **Frontend:** Next.js, Vinext/Vite, React, TypeScript, Bootstrap, Cloudflare Workers
+- **Frontend:** Next.js, Vinext/Vite, React, TypeScript, Axios, Bootstrap, Cloudflare Workers
 - **Backend:** NestJS, TypeScript, Jest
 - **Storage:** In-memory backend arrays and browser `localStorage`
 
@@ -56,7 +56,7 @@ cd frontend
 npm.cmd run dev -- --port 5173
 ```
 
-Open `http://127.0.0.1:5173/store.html`. NestJS runs at `http://localhost:3000`. The frontend calls same-origin `/api/backend/*` proxy routes, which forward to `NEST_API_URL` (default `http://127.0.0.1:3000`). Copy `frontend/.env.example` to `.env.local` only when an override is needed.
+Open `http://127.0.0.1:5173/store.html`. The storefront uses Axios to load products and submit orders through same-origin `/api/backend/*` routes. These routes use Axios to forward requests to NestJS at `NEST_API_URL` (default `http://127.0.0.1:3000`). Copy `frontend/.env.example` to `.env.local` only when an override is needed.
 
 ## API Endpoints
 
